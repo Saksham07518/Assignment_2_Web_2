@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async Weather Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        #search-main-container {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+            border: 1px solid #bdc3c7;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: white;
+        }
+
+        h3 {
+            color: #34495e;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        #search-city {
+            padding: 8px 12px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        form button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        form button:hover {
+            background-color: #2980b9;
+        }
+
+        #search-history {
+            display: flex;
+            gap: 8px;
+        }
+
+        #search-history button {
+            padding: 6px 14px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        #search-history button:hover {
+            background-color: #27ae60;
+        }
+
+        #weather-info-main {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            border: 1px solid #bdc3c7;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+            text-align: left;
+        }
+
+        #fetched-data-container div {
+            padding: 8px 10px;
+            border: 1px solid #dcdde1;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>☀️ Async Weather Tracker</h1>
+    <div id="search-main-container">
+        <div id="first-search-container">
+            <h3>Search City</h3>
+            <form action="">
+                <input type="text" id="search-city">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+        <div id="second-search-container">
+            <h3>Search History</h3>
+            <div id="search-history"></div>
+        </div>
+    </div>
+
+    <div id="weather-info-main">
+        <h3>Weather Info</h3>
+        <div id="fetched-data-container">
+        </div>
+    </div>
+
+    <script>
+        let API_KEY = "249501a0bb0e9b5a3945cfdb013629b7"
+        let form = document.querySelector('form')
+        let city = document.querySelector('#search-city')
+        let weather = document.querySelector('#fetched-data-container')
+        let searchedCity = document.querySelector('#search-history')
+
+        async function getWeatherInfo(city) {
+            let response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`)
+            console.log(response)
+
+            let data = await response.json()
+            let card = document.createElement('div')
+            card.innerHTML = `<div>City : ${data.name},${data.sys.country} </div>
+                                <div>Temp : ${data.main.temp} </div>
+                                <div>Weather : ${data.weather[0].main} </div>
+                                <div>Humidity : ${data.main.humidity} </div>
+                                <div>Wind : ${data.wind.speed} </div>`
+            weather.innerHTML = ""
+            weather.append(card)
+
+            let cities = JSON.parse(localStorage.getItem('cities') || '[]')
+            cities = [city, ...cities.filter(c => c.toLowerCase() !== city.toLowerCase())].slice(0, 3)
+            localStorage.setItem('cities', JSON.stringify(cities))
+            searchedCity.innerHTML = cities.map(c => `<button>${c}</button>`).join('')
+        }
+
+        let searched = JSON.parse(localStorage.getItem('cities') || '[]')
+        searchedCity.innerHTML = searched.map(c => `<button>${c}</button>`).join('')
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            getWeatherInfo(city.value);
+        })
+
+        searchedCity.addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') getWeatherInfo(e.target.textContent)
+        })
+
+    </script>
+</body>
+
+</html>
